@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>O seu diagnostico | Hallstar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+var PIXEL_ID = 'PIXEL_ID_AQUI';
+var PIXEL_ATIVO = PIXEL_ID.indexOf('AQUI') === -1;
+var CHAVE_UNICA = 'diag_hallstar';
+var CHAVE_CONSENTIMENTO = CHAVE_UNICA + '_cookies';
+var CHAVE_PV = CHAVE_UNICA + '_pv';
+
+// 1º le sessionStorage
+var dadosBrutos = null;
+try { dadosBrutos = sessionStorage.getItem(CHAVE_UNICA); } catch(e){}
+
+// 2º sem dados, volta para index e nao carrega pixel nenhum
+if(!dadosBrutos){
+  window.location.replace('index.html');
+} else {
+  window.__DIAG__ = JSON.parse(dadosBrutos);
+
+  function temConsentimento(){
+    try { return localStorage.getItem(CHAVE_CONSENTIMENTO) === 'aceite'; }
+    catch(e){ return false; }
+  }
+
+  // 3º so com dados e consentimento, carrega o pixel + PageView (uma unica vez)
+  if(temConsentimento() && PIXEL_ATIVO){
+    var jaContado = false;
+    try { jaContado = sessionStorage.getItem(CHAVE_PV) === '1'; } catch(e){}
+    if(!jaContado){
+      !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+      n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+      t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+      document,'script','https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init', PIXEL_ID);
+      fbq('track', 'PageView');
+      try { sessionStorage.setItem(CHAVE_PV, '1'); } catch(e){}
+    }
+  }
+  // 4º nunca disparar Lead aqui
+}
+</script>
+<style>
+  :root{
+    --principal:#d37056;
+    --destaque:#b04237;
+    --fundo:#ffffff;
+    --escuro:#000000;
+    --cinza:#6b6b6b;
+    --linha:#e9e2de;
+    --verde:#2e7d4f;
+    --vermelho:#c0392b;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;font-family:'Inter',sans-serif;color:var(--escuro);
+    background:var(--fundo);-webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{font-family:'Fraunces',serif;font-weight:600;margin:0}
+  p{margin:0}
+  .wrap{max-width:640px;margin:0 auto;padding:0 20px 60px}
+
+  .cabecalho{
+    background:var(--principal);color:#fff;
+    padding:28px 20px 34px;text-align:center;margin-bottom:26px;
+  }
+  .cabecalho-inner{max-width:640px;margin:0 auto}
+  .cabecalho-eyebrow{font-size:14px;opacity:.9;font-weight:500;margin-bottom:10px}
+  .cabecalho-tempo{font-size:clamp(30px,8vw,44px);line-height:1.05}
+  .cabecalho-nota{margin-top:12px;font-size:15px;opacity:.95;max-width:44ch;margin-left:auto;margin-right:auto}
+  .cabecalho-aviso{margin-top:16px;font-size:12px;opacity:.8}
+
+  .bloco{margin-bottom:34px}
+  .bloco-titulo{font-size:19px;margin-bottom:16px}
+  .bloco-sub{font-size:13.5px;color:var(--cinza);margin-top:-8px;margin-bottom:16px}
+
+  .eixo{margin-bottom:18px}
+  .eixo-topo{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+  .eixo-nome{font-weight:600;font-size:14.5px}
+  .eixo-perc{font-weight:700;font-size:14.5px}
+  .eixo-legenda{font-size:12.5px;color:var(--cinza);margin-bottom:8px}
+  .eixo-barra-fundo{height:9px;background:var(--linha);border-radius:999px;overflow:hidden}
+  .eixo-barra-fill{height:100%;width:0;border-radius:999px;transition:width 1.1s ease}
+
+  .doc-item{
+    display:flex;gap:12px;align-items:flex-start;
+    padding:13px 0;border-bottom:1px solid var(--linha);
+  }
+  .doc-item:last-child{border-bottom:none}
+  .doc-icone{
+    width:22px;height:22px;border-radius:50%;flex:0 0 22px;
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-size:13px;font-weight:700;margin-top:1px;
+  }
+  .doc-icone.tem{background:var(--verde)}
+  .doc-icone.falta{background:var(--vermelho)}
+  .doc-nome{font-weight:600;font-size:14.5px}
+  .doc-onde{font-size:13px;color:var(--cinza);margin-top:3px}
+  .doc-tag{
+    display:inline-block;margin-top:6px;font-size:11px;font-weight:700;
+    color:var(--vermelho);background:rgba(192,57,43,.1);
+    padding:3px 8px;border-radius:6px;letter-spacing:.02em;
+  }
+
+  .travao-item{
+    display:flex;gap:12px;padding:15px;border:1px solid var(--linha);
+    border-radius:14px;margin-bottom:12px;background:#fdf7f5;
+  }
+  .travao-num{
+    width:24px;height:24px;border-radius:50%;background:var(--destaque);
+    color:#fff;font-size:12.5px;font-weight:700;flex:0 0 24px;
+    display:flex;align-items:center;justify-content:center;margin-top:1px;
+  }
+  .travao-titulo{font-weight:600;font-size:14.5px;margin-bottom:3px}
+  .travao-texto{font-size:13.5px;color:#444;line-height:1.45}
+  .caixa-verde{
+    background:rgba(46,125,79,.08);border:1px solid rgba(46,125,79,.25);
+    color:var(--verde);border-radius:14px;padding:16px;font-size:14.5px;font-weight:500;
+  }
+
+  .passo-item{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--linha)}
+  .passo-item:last-child{border-bottom:none}
+  .passo-num{
+    width:26px;height:26px;border-radius:50%;background:var(--principal);
+    color:#fff;font-size:13px;font-weight:700;flex:0 0 26px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .passo-texto{font-size:14.5px;padding-top:2px}
+
+  .cta{
+    background:var(--principal);color:#fff;border-radius:22px;
+    padding:30px 24px;text-align:center;margin-top:10px;
+  }
+  .cta-titulo{font-size:22px;margin-bottom:12px}
+  .cta-texto{font-size:14.5px;opacity:.95;margin-bottom:22px;max-width:42ch;margin-left:auto;margin-right:auto}
+  .cta-botoes{display:flex;flex-direction:column;gap:10px}
+  .cta-botao{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    border-radius:999px;padding:15px 20px;font-weight:600;font-size:15px;
+    text-decoration:none;
+  }
+  .cta-whatsapp{background:#fff;color:var(--destaque)}
+  .cta-ligar{background:rgba(255,255,255,.15);color:#fff;border:1.5px solid rgba(255,255,255,.4)}
+  .cta-instagram{background:transparent;color:#fff;font-size:13px;text-decoration:underline;opacity:.9}
+
+  footer{text-align:center;padding:24px;font-size:12px;color:var(--cinza)}
+</style>
+</head>
+<body>
+
+<div id="conteudo" style="display:none">
+
+<div class="cabecalho">
+  <div class="cabecalho-inner">
+    <p class="cabecalho-eyebrow" id="tituloDiag">O seu diagnóstico</p>
+    <h1 class="cabecalho-tempo" id="tempoTexto"></h1>
+    <p class="cabecalho-nota" id="notaTexto"></p>
+    <p class="cabecalho-aviso">Estimativa indicativa. Não substitui uma avaliação presencial.</p>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <section class="bloco">
+    <h2 class="bloco-titulo">Os três eixos</h2>
+
+    <div class="eixo">
+      <div class="eixo-topo"><span class="eixo-nome">Documentação</span><span class="eixo-perc" id="percDoc">0%</span></div>
+      <p class="eixo-legenda">Os papéis sem os quais não pode anunciar.</p>
+      <div class="eixo-barra-fundo"><div class="eixo-barra-fill" id="barraDoc"></div></div>
+    </div>
+
+    <div class="eixo">
+      <div class="eixo-topo"><span class="eixo-nome">Acordo e Titularidade</span><span class="eixo-perc" id="percAcordo">0%</span></div>
+      <p class="eixo-legenda">Quem tem de dizer sim antes da escritura.</p>
+      <div class="eixo-barra-fundo"><div class="eixo-barra-fill" id="barraAcordo"></div></div>
+    </div>
+
+    <div class="eixo">
+      <div class="eixo-topo"><span class="eixo-nome">Prontidão e Momento</span><span class="eixo-perc" id="percProntidao">0%</span></div>
+      <p class="eixo-legenda">O seu timing e a situação atual do anúncio.</p>
+      <div class="eixo-barra-fundo"><div class="eixo-barra-fill" id="barraProntidao"></div></div>
+    </div>
+  </section>
+
+  <section class="bloco">
+    <h2 class="bloco-titulo">Checklist de documentos</h2>
+    <p class="bloco-sub" id="subChecklist"></p>
+    <div id="listaDocs"></div>
+  </section>
+
+  <section class="bloco">
+    <h2 class="bloco-titulo">O que está a travar a sua venda</h2>
+    <div id="listaTravoes"></div>
+  </section>
+
+  <section class="bloco">
+    <h2 class="bloco-titulo">O que fazer a seguir</h2>
+    <div id="listaPassos"></div>
+  </section>
+
+  <section class="cta">
+    <h2 class="cta-titulo" id="ctaTitulo">Quer saber quanto vale MESMO a sua casa?</h2>
+    <p class="cta-texto" id="ctaTexto">
+      O diagnóstico não pergunta o valor da sua casa. A avaliação gratuita é a única forma de saber o preço real.
+    </p>
+    <div class="cta-botoes">
+      <a class="cta-botao cta-whatsapp" id="linkWhatsapp" href="#" target="_blank">Falar no WhatsApp</a>
+      <a class="cta-botao cta-ligar" id="linkTelefone" href="#">Ligar agora</a>
+      <a class="cta-instagram" href="https://www.instagram.com/hallstarpt" target="_blank">Ver o Instagram da Hallstar</a>
+    </div>
+  </section>
+
+</div>
+
+<footer>Hallstar. Diagnóstico gratuito e sem compromisso.</footer>
+
+</div>
+
+<script>
+(function(){
+  var dados = window.__DIAG__;
+  if(!dados) return;
+  var A = dados.A, D = dados.D;
+
+  document.getElementById('conteudo').style.display = 'block';
+
+  var primeiroNome = (A.nome || '').trim().split(/\s+/)[0] || '';
+  document.getElementById('tituloDiag').textContent = 'O seu diagnóstico' + (primeiroNome ? ' · ' + primeiroNome : '');
+  document.getElementById('tempoTexto').textContent = D.tempo;
+  document.getElementById('notaTexto').textContent = D.notaTempo;
+
+  function corPorPerc(p){
+    if(p >= 70) return '#2e7d4f';
+    if(p >= 45) return '#d37056';
+    return '#c0392b';
+  }
+
+  function animarBarra(idBarra, idPerc, valor){
+    document.getElementById(idPerc).textContent = valor + '%';
+    var el = document.getElementById(idBarra);
+    el.style.background = corPorPerc(valor);
+    setTimeout(function(){ el.style.width = valor + '%'; }, 120);
+  }
+  animarBarra('barraDoc', 'percDoc', D.scoreDoc);
+  animarBarra('barraAcordo', 'percAcordo', D.scoreAcordo);
+  animarBarra('barraProntidao', 'percProntidao', D.scoreProntidao);
+
+  // checklist de documentos
+  var DOCS_INFO = [
+    {nome:'Caderneta predial', onde:'Pede se online, no Portal das Finanças.'},
+    {nome:'Certidão permanente do registo', onde:'Pede se online, na Conservatória do Registo Predial.'},
+    {nome:'Licença de utilização', onde:'Pede se na Câmara Municipal da área do imóvel.'},
+    {nome:'Certificado energético', onde:'Pede se a um perito qualificado, através do site da ADENE.'}
+  ];
+  var listaDocsEl = document.getElementById('listaDocs');
+  DOCS_INFO.forEach(function(doc){
+    var falta = D.docsEmFalta.indexOf(doc.nome) !== -1;
+    var item = document.createElement('div');
+    item.className = 'doc-item';
+    item.innerHTML =
+      '<div class="doc-icone ' + (falta ? 'falta' : 'tem') + '">' + (falta ? '✕' : '✓') + '</div>' +
+      '<div>' +
+        '<div class="doc-nome">' + doc.nome + '</div>' +
+        '<div class="doc-onde">' + doc.onde + '</div>' +
+        (falta && doc.nome === 'Certificado energético' ? '<span class="doc-tag">BLOQUEIA O ANÚNCIO</span>' : '') +
+      '</div>';
+    listaDocsEl.appendChild(item);
+  });
+  document.getElementById('subChecklist').textContent =
+    D.docsEmFalta.length > 0 ? ('Faltam lhe ' + D.docsEmFalta.length + ' documento' + (D.docsEmFalta.length > 1 ? 's' : '') + '.') : 'Tem tudo.';
+
+  // travoes
+  var listaTravoesEl = document.getElementById('listaTravoes');
+  if(D.travoes.length === 0){
+    var caixa = document.createElement('div');
+    caixa.className = 'caixa-verde';
+    caixa.textContent = 'Não identificámos travões críticos.';
+    listaTravoesEl.appendChild(caixa);
+  } else {
+    D.travoes.forEach(function(travao, i){
+      var item = document.createElement('div');
+      item.className = 'travao-item';
+      item.innerHTML =
+        '<div class="travao-num">' + (i+1) + '</div>' +
+        '<div>' +
+          '<div class="travao-titulo">' + travao.t + '</div>' +
+          '<div class="travao-texto">' + travao.d + '</div>' +
+        '</div>';
+      listaTravoesEl.appendChild(item);
+    });
+  }
+
+  // proximos passos
+  var listaPassosEl = document.getElementById('listaPassos');
+  D.proximosPassos.forEach(function(passo, i){
+    var item = document.createElement('div');
+    item.className = 'passo-item';
+    item.innerHTML =
+      '<div class="passo-num">' + (i+1) + '</div>' +
+      '<div class="passo-texto">' + passo + '</div>';
+    listaPassosEl.appendChild(item);
+  });
+
+  // CTA com contexto pre preenchido
+  if(A.quer_avaliacao === 'Sim, quero marcar'){
+    document.getElementById('ctaTitulo').textContent = 'Ótimo, já vamos entrar em contacto consigo';
+    document.getElementById('ctaTexto').textContent = 'Vamos ligar lhe em até 48 horas para marcar a avaliação gratuita da sua casa.';
+  }
+
+  var WHATSAPP = '+3519674309112';
+  var TELEFONE = '+3519674309112';
+  var msg = 'Olá, fiz o diagnóstico de venda na Hallstar. O meu resultado apontou uma janela de ' +
+    D.tempo + ' para o imóvel do tipo ' + (A.tipo || '') +
+    (A.tipologia ? (' ' + A.tipologia) : '') +
+    ' em ' + (A.localizacao || '') + '. Gostava de falar sobre os próximos passos.';
+  document.getElementById('linkWhatsapp').href = 'https://wa.me/' + WHATSAPP.replace(/\D/g,'') + '?text=' + encodeURIComponent(msg);
+  document.getElementById('linkTelefone').href = 'tel:' + TELEFONE;
+})();
+</script>
+</body>
+</html>
